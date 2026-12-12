@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- B任务：歌单SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.PlaylistMapper">
+
+    <insert id="insert" parameterType="com.emotion.entity.Playlist" useGeneratedKeys="true" keyProperty="playlistId">
+        INSERT INTO playlist(user_id, title, tag_id, cover_img, platform, like_count, collect_count, comment_count, share_count, is_top, status, create_time)
+        VALUES(#{userId}, #{title}, #{tagId}, #{coverImg}, #{platform}, 0, 0, 0, 0, 0, 0, NOW())
+    </insert>
+
+
+    <select id="selectByTagId" resultType="com.emotion.entity.Playlist">
+        SELECT p.*, u.nickname as user_name, e.tag_name, e.color as tag_color,
+               (SELECT COUNT(*) FROM song s WHERE s.playlist_id = p.playlist_id) as song_count
+        FROM playlist p
+                 LEFT JOIN user u ON p.user_id = u.user_id
+                 LEFT JOIN emotion_tag e ON p.tag_id = e.tag_id
+        WHERE p.tag_id = #{tagId} AND p.status = 0
+        ORDER BY p.create_time DESC
+            LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectAll" resultType="com.emotion.entity.Playlist">
+        SELECT p.*, u.nickname as user_name, e.tag_name, e.color as tag_color,
+               (SELECT COUNT(*) FROM song s WHERE s.playlist_id = p.playlist_id) as song_count
+        FROM playlist p
+                 LEFT JOIN user u ON p.user_id = u.user_id
+                 LEFT JOIN emotion_tag e ON p.tag_id = e.tag_id
+        WHERE p.status = 0
+        ORDER BY p.create_time DESC
+            LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectById" resultType="com.emotion.entity.Playlist">
+        SELECT p.*, u.nickname as user_name, e.tag_name, e.color as tag_color
+        FROM playlist p
+                 LEFT JOIN user u ON p.user_id = u.user_id
+                 LEFT JOIN emotion_tag e ON p.tag_id = e.tag_id
+        WHERE p.playlist_id = #{playlistId}
+    </select>
+
+    <select id="selectAllForAdmin" resultType="com.emotion.entity.Playlist">
+        SELECT p.*, u.nickname as user_name, e.tag_name
+        FROM playlist p
+                 LEFT JOIN user u ON p.user_id = u.user_id
+                 LEFT JOIN emotion_tag e ON p.tag_id = e.tag_id
+        ORDER BY p.create_time DESC
+    </select>
+
+    <select id="selectTopByMonth" resultType="com.emotion.entity.Playlist">
+        SELECT p.*, u.nickname as user_name, e.tag_name, e.color as tag_color
+        FROM playlist p
+                 LEFT JOIN user u ON p.user_id = u.user_id
+                 LEFT JOIN emotion_tag e ON p.tag_id = e.tag_id
+                 LEFT JOIN monthly_collect mc ON p.playlist_id = mc.playlist_id AND mc.stat_month = #{month}
+        WHERE p.status = 0
+        ORDER BY mc.collect_count DESC
+            LIMIT 1
+    </select>
+
+    <update id="updateLikeCount">
+        UPDATE playlist SET like_count = like_count + #{delta} WHERE playlist_id = #{playlistId}
+    </update>
+
+    <update id="updateCollectCount">
+        UPDATE playlist SET collect_count = collect_count + #{delta} WHERE playlist_id = #{playlistId}
+    </update>
+
+    <update id="updateCommentCount">
+        UPDATE playlist SET comment_count = comment_count + #{delta} WHERE playlist_id = #{playlistId}
+    </update>
+
+    <update id="updateShareCount">
+        UPDATE playlist SET share_count = share_count + #{delta} WHERE playlist_id = #{playlistId}
+    </update>
+
+    <update id="updateTopStatus">
+        UPDATE playlist SET is_top = #{isTop} WHERE playlist_id = #{playlistId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE playlist SET status = #{status} WHERE playlist_id = #{playlistId}
+    </update>
+</mapper>

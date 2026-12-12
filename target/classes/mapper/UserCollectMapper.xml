@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A任务：收藏记录SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.UserCollectMapper">
+
+    <insert id="insert">
+        INSERT INTO user_collect(user_id, collect_type, target_id, create_time)
+        VALUES(#{userId}, #{collectType}, #{targetId}, NOW())
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM user_collect WHERE user_id = #{userId} AND collect_type = #{collectType} AND target_id = #{targetId}
+    </delete>
+
+    <select id="exists" resultType="int">
+        SELECT COUNT(*) FROM user_collect
+        WHERE user_id = #{userId} AND collect_type = #{collectType} AND target_id = #{targetId}
+    </select>
+
+    <select id="selectByUserAndType" resultType="com.emotion.entity.UserCollect">
+        SELECT * FROM user_collect
+        WHERE user_id = #{userId} AND collect_type = #{collectType}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询收藏的树洞详情（带内容） -->
+    <select id="selectTreeholeCollects" resultType="java.util.HashMap">
+        SELECT
+            t.hole_id AS holeId,
+            t.content AS content,
+            t.like_count AS likeCount,
+            t.comment_count AS commentCount,
+            uc.create_time AS collectTime
+        FROM user_collect uc
+                 LEFT JOIN treehole t ON uc.target_id = t.hole_id
+        WHERE uc.user_id = #{userId} AND uc.collect_type = 1 AND t.status = 0
+        ORDER BY uc.create_time DESC
+            LIMIT 5
+    </select>
+
+    <!-- 查询收藏的歌单详情（带标题） -->
+    <select id="selectPlaylistCollects" resultType="java.util.HashMap">
+        SELECT
+            p.playlist_id AS playlistId,
+            p.title AS title,
+            p.platform AS platform,
+            p.like_count AS likeCount,
+            p.collect_count AS collectCount,
+            uc.create_time AS collectTime
+        FROM user_collect uc
+                 LEFT JOIN playlist p ON uc.target_id = p.playlist_id
+        WHERE uc.user_id = #{userId} AND uc.collect_type = 2 AND p.status = 0
+        ORDER BY uc.create_time DESC
+            LIMIT 5
+    </select>
+</mapper>

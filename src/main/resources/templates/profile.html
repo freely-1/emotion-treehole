@@ -1,0 +1,313 @@
+<!-- A任务：个人中心页面 -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 情绪树洞</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/profile.css">
+    <link rel="stylesheet" href="/css/planet.css">
+</head>
+<body>
+<!-- 导航栏 -->
+<div th:replace="common/navbar :: navbar"></div>
+<div th:replace="common/navbar :: publishModal"></div>
+<div th:replace="common/navbar :: loginModal"></div>
+
+<!-- ==================== 主容器 ==================== -->
+<div class="profile-wrapper">
+
+    <!-- ==================== 顶部固定区 ==================== -->
+    <div class="profile-top">
+        <div class="profile-top-inner">
+
+            <!-- ===== 顶部左侧：用户身份卡片 ===== -->
+            <div class="top-left-card">
+
+                <!-- 头像展示区 -->
+                <div class="avatar-container" id="avatarContainer">
+                    <img id="profileAvatar" src="/images/default-avatar.png" class="avatar-img" alt="用户头像" onerror="this.onerror=null; showAvatarFallback();">
+                </div>
+
+                <!-- 头像下方选项面板 -->
+                <div class="avatar-options-panel" id="avatarOptionsPanel">
+                    <div class="avatar-option-item" onclick="event.stopPropagation(); openAvatarView();">查看头像</div>
+                    <div class="avatar-option-divider"></div>
+                    <div class="avatar-option-item" onclick="event.stopPropagation(); openAvatarUpload();">更换头像</div>
+                </div>
+
+                <!-- 用户信息文字区 -->
+                <div class="user-info-text">
+                    <h2 class="user-name" id="profileNickname">树洞用户</h2>
+                    <p class="user-level" id="profileLevel">Lv.1 树洞新人</p>
+                    <p class="user-regtime" id="profileRegTime">2024-01-01 加入</p>
+                </div>
+
+                <!-- 经验条 -->
+                <div class="exp-bar-container" id="expBarContainer">
+                    <div class="exp-bar-track">
+                        <div class="exp-bar-fill" id="expBarFill" style="width: 0%;"></div>
+                    </div>
+                    <div class="exp-tooltip" id="expTooltip">在线时长：0 分钟</div>
+                </div>
+
+                <!-- 个性标签 -->
+                <div class="user-tags-container" id="userTagsContainer">
+                    <div class="user-tags-list" id="userTagsList"></div>
+                    <div class="tags-action-row">
+                        <div class="add-tag-btn" onclick="showAddTagInput()"><span>+ 添加标签</span></div>
+                        <div class="more-tags-btn" id="moreTagsBtn" onclick="goToEditInfo()" style="display:none;"><span>查看更多</span></div>
+                    </div>
+                    <div class="add-tag-input-area" id="addTagInputArea" style="display:none;">
+                        <input type="text" id="newTagInput" placeholder="输入标签（最多6字）" maxlength="6">
+                        <button onclick="addUserTag()">确定</button>
+                        <button onclick="hideAddTagInput()">取消</button>
+                    </div>
+                </div>
+
+                <!-- 编辑背景图 -->
+                <div class="bg-edit-container">
+                    <div class="bg-edit-btn" onclick="toggleBgOptions()">
+                        <span class="bg-edit-icon">🖼️</span><span>编辑背景图</span>
+                    </div>
+                    <div class="bg-options-panel" id="bgOptionsPanel">
+                        <div class="bg-option-item" onclick="viewBackground()">查看背景图</div>
+                        <div class="bg-option-divider"></div>
+                        <div class="bg-option-item" onclick="changeBackground()">更换背景图</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ===== 顶部右侧：背景图与留言墙 ===== -->
+            <div class="top-right-area" id="topRightArea">
+                <div class="carousel-arrow carousel-arrow-left" id="carouselArrowLeft" onclick="switchSlide(0)"><span>‹</span></div>
+                <div class="top-carousel" id="topCarousel">
+                    <div class="carousel-slide slide-bg" id="slideBg">
+                        <img src="/images/default-cover.png" class="bg-image" alt="个人背景" onerror="this.style.display='none';">
+                        <div class="bg-gradient-overlay"></div>
+                    </div>
+                    <div class="carousel-slide slide-messages" id="slideMessages">
+                        <div class="message-wall-header"><h3>留言墙</h3><button class="btn-write-message" onclick="showWriteMessageModal()">写留言</button></div>
+                        <div class="message-scroll-container" id="messageScrollContainer">
+                            <div class="message-track track-slow" id="messageTrack1"><div class="message-track-inner"></div></div>
+                            <div class="message-track track-medium" id="messageTrack2"><div class="message-track-inner"></div></div>
+                            <div class="message-track track-fast" id="messageTrack3"><div class="message-track-inner"></div></div>
+                        </div>
+                        <div class="message-empty" id="messageEmpty"><span>🍃</span><p>还没有留言，点击右上角写一条吧~</p></div>
+                    </div>
+                </div>
+                <div class="carousel-arrow carousel-arrow-right" id="carouselArrowRight" onclick="switchSlide(1)"><span>›</span></div>
+                <div class="carousel-indicators" id="carouselIndicators">
+                    <span class="indicator active" data-index="0"></span>
+                    <span class="indicator" data-index="1"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 底部滚动区 ==================== -->
+    <div class="profile-bottom">
+        <div class="profile-bottom-inner">
+
+            <!-- ===== 底部左侧：功能导航栏 ===== -->
+            <div class="bottom-left-nav" id="sideNav">
+
+                <!-- 我的树洞 -->
+                <div class="nav-section">
+                    <div class="nav-main-item" data-section="treeholes" onclick="toggleNavSection(this)"><span class="nav-icon">🌳</span><span>我的树洞</span><span class="nav-arrow">›</span></div>
+                    <div class="nav-sub-items" id="nav-treeholes"><div class="nav-sub-item active" data-filter="all" data-section="treeholes" onclick="selectNavFilter(this, 'treeholes')">全部树洞</div></div>
+                </div>
+
+                <!-- 我的收藏 -->
+                <div class="nav-section">
+                    <div class="nav-main-item" data-section="collects" onclick="toggleNavSection(this)"><span class="nav-icon">⭐</span><span>我的收藏</span><span class="nav-arrow">›</span></div>
+                    <div class="nav-sub-items" id="nav-collects">
+                        <div class="nav-sub-item active" data-filter="treehole" data-section="collects" onclick="selectNavFilter(this, 'collects')">文案</div>
+                        <div class="nav-sub-item" data-filter="playlist" data-section="collects" onclick="selectNavFilter(this, 'collects')">歌单</div>
+                    </div>
+                </div>
+
+                <!-- 我的评论 -->
+                <div class="nav-section nav-owner-only">
+                    <div class="nav-main-item" data-section="comments" onclick="toggleNavSection(this)"><span class="nav-icon">💬</span><span>我的评论</span><span class="nav-arrow">›</span></div>
+                    <div class="nav-sub-items" id="nav-comments"><div class="nav-sub-item active" data-filter="all" data-section="comments" onclick="selectNavFilter(this, 'comments')">全部评论</div></div>
+                </div>
+
+                <!-- 我的歌单 -->
+                <div class="nav-section">
+                    <div class="nav-main-item" data-section="playlists" onclick="toggleNavSection(this)"><span class="nav-icon">🎵</span><span>我的歌单</span><span class="nav-arrow">›</span></div>
+                    <div class="nav-sub-items" id="nav-playlists"><div class="nav-sub-item active" data-filter="all" data-section="playlists" onclick="selectNavFilter(this, 'playlists')">全部歌单</div></div>
+                </div>
+
+                <!-- 我的签运 -->
+                <div class="nav-section">
+                    <div class="nav-main-item" data-section="fortune" onclick="selectNavSection(this, 'fortune')"><span class="nav-icon">🍀</span><span>我的签运</span></div>
+                </div>
+
+                <div class="nav-divider"></div>
+
+                <!-- 个人信息 -->
+                <div class="nav-section">
+                    <div class="nav-main-item" data-section="editInfo" onclick="selectNavSection(this, 'editInfo')"><span class="nav-icon">✏️</span><span>个人信息</span></div>
+                </div>
+
+                <div class="nav-divider"></div>
+
+                <!-- 设置 -->
+                <div class="nav-section"><div class="nav-main-item" onclick="showSettingsModal()"><span class="nav-icon">⚙️</span><span>设置</span></div></div>
+                <!-- 退出 -->
+                <div class="nav-section"><div class="nav-main-item logout-item" onclick="logout()"><span class="nav-icon">🚪</span><span>退出登录</span></div></div>
+            </div>
+
+            <!-- ===== 底部右侧：内容展示区 ===== -->
+            <div class="bottom-right-content" id="contentArea">
+                <div class="back-to-top" id="backToTop" onclick="scrollToTop()"><span>↑</span></div>
+                <div class="content-placeholder"><p>👈 请从左侧导航选择查看内容</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 弹窗区域 ==================== -->
+
+<!-- 头像查看大图弹窗 -->
+<div id="avatarViewModal" class="modal-fullscreen" style="display:none;" onclick="closeAvatarView()">
+    <span class="fullscreen-close">×</span>
+    <img id="avatarViewImg" src="" alt="头像大图" onclick="event.stopPropagation();">
+</div>
+
+<!-- 头像上传弹窗 -->
+<div id="avatarUploadModal" class="modal-overlay" style="display:none;" onclick="closeAvatarUpload()">
+    <div class="modal-content upload-modal-content" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeAvatarUpload()">×</span>
+        <h3>更换头像</h3>
+        <div class="upload-tabs">
+            <span class="upload-tab active" data-tab="local" onclick="switchUploadTab('local')">本地上传</span>
+            <span class="upload-tab" data-tab="system" onclick="switchUploadTab('system')">系统头像</span>
+        </div>
+        <div class="upload-panel active" id="panel-local">
+            <div class="upload-dropzone" id="uploadDropzone" ondragover="event.preventDefault()" ondrop="handleFileDrop(event)">
+                <p>拖放图片到此处</p>
+                <p style="color:#999;font-size:12px;">或</p>
+                <button class="btn-select-file" onclick="document.getElementById('fileInput').click()">选择文件</button>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/gif" style="display:none;" onchange="handleFileSelect(event)">
+                <p style="color:#999;font-size:11px;margin-top:8px;">支持 jpg/png/gif，不超过 5MB</p>
+            </div>
+            <div class="crop-area" id="cropArea" style="display:none;">
+                <div class="crop-preview" id="cropPreview"><img id="cropImage" src="" alt="裁剪预览"></div>
+                <p class="crop-hint">拖动调整位置，滚轮缩放大小</p>
+                <div class="crop-actions"><button class="btn-cancel" onclick="cancelCrop()">取消</button><button class="btn-confirm" onclick="confirmCrop()">确认使用</button></div>
+            </div>
+        </div>
+        <div class="upload-panel" id="panel-system">
+            <div class="system-avatars" id="systemAvatars"></div>
+            <button class="btn-confirm" onclick="confirmSystemAvatar()" style="margin-top:15px;">确认使用</button>
+        </div>
+    </div>
+</div>
+
+<!-- 留言详情弹窗 -->
+<div id="messageDetailModal" class="modal-overlay" style="display:none;" onclick="closeMessageDetail()">
+    <div class="modal-content message-detail-modal" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeMessageDetail()">×</span>
+        <div class="msg-detail-header" id="msgDetailHeader"></div>
+        <div class="msg-detail-body" id="msgDetailBody"></div>
+        <div class="msg-detail-footer"><button class="btn-reply" onclick="replyMessage()">回复</button><button class="btn-delete-msg" onclick="deleteMessage()">删除</button></div>
+    </div>
+</div>
+
+<!-- 写留言弹窗 -->
+<div id="writeMessageModal" class="modal-overlay" style="display:none;" onclick="closeWriteMessageModal()">
+    <div class="modal-content write-msg-modal" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeWriteMessageModal()">×</span>
+        <h3>写留言</h3>
+        <div class="anonymous-toggle"><label class="toggle-label"><input type="checkbox" id="msgAnonymous" checked><span class="toggle-switch"></span>匿名留言</label></div>
+        <textarea id="msgContent" placeholder="写下你想说的话...（最多200字）" maxlength="200"></textarea>
+        <div class="msg-char-count"><span id="msgCharCount">0</span>/200</div>
+        <div class="msg-actions"><button class="btn-cancel" onclick="closeWriteMessageModal()">取消</button><button class="btn-confirm" onclick="sendMessage()">发送</button></div>
+    </div>
+</div>
+
+<!-- 设置弹窗 -->
+<!-- 设置弹窗 -->
+<div id="settingsModal" class="modal-overlay" style="display:none;" onclick="closeSettingsModal()">
+    <div class="modal-content" style="width:450px;min-height:350px;padding:30px;border-radius:16px;" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeSettingsModal()">×</span>
+        <h3>设置</h3>
+        <div class="settings-content" style="padding:10px 0;">
+            <div class="setting-item"><span>主题模式</span><select onchange="setTheme(this.value)"><option value="light">浅色</option><option value="dark">深色</option></select></div>
+            <div class="setting-item"><span>消息通知</span><label class="toggle-label"><input type="checkbox" checked><span class="toggle-switch"></span></label></div>
+            <div class="setting-divider"></div>
+            <div class="setting-item" onclick="closeSettingsModal();showFeedbackModal();" style="cursor:pointer;"><span>📝 反馈</span><span style="color:#999;">›</span></div>
+            <div class="setting-item" onclick="closeSettingsModal();showHelpModal();" style="cursor:pointer;"><span>❓ 帮助</span><span style="color:#999;">›</span></div>
+            <div class="setting-divider"></div>
+            <div class="setting-item" onclick="closeSettingsModal();showAccountModal();" style="cursor:pointer;"><span>🔒 账户管理</span><span style="color:#999;">›</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- 反馈弹窗 -->
+<div id="feedbackModal" class="modal-overlay" style="display:none;" onclick="closeFeedbackModal()">
+    <div class="modal-content" style="width:420px;padding:30px;border-radius:16px;" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeFeedbackModal()">×</span>
+        <h3>📝 反馈</h3>
+        <textarea id="feedbackContent" placeholder="请输入你的反馈意见...（最多500字）" maxlength="500" style="width:100%;height:120px;border:1px solid #e5e7eb;border-radius:8px;padding:10px;font-size:14px;resize:vertical;"></textarea>
+        <div style="text-align:right;font-size:12px;color:#999;margin-top:5px;"><span id="feedbackCharCount">0</span>/500</div>
+        <button class="btn-confirm" onclick="submitFeedback()" style="margin-top:10px;width:100%;">提交反馈</button>
+        <button class="btn-cancel" onclick="closeFeedbackModal();showSettingsModal();" style="margin-top:8px;width:100%;">← 返回设置</button>
+    </div>
+</div>
+
+<!-- 帮助弹窗 -->
+<div id="helpModal" class="modal-overlay" style="display:none;" onclick="closeHelpModal()">
+    <div class="modal-content" style="width:450px;padding:30px;border-radius:16px;max-height:80vh;overflow-y:auto;" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeHelpModal()">×</span>
+        <h3>❓ 帮助</h3>
+        <div class="help-content">
+            <h4>🌳 情绪树洞是什么？</h4>
+            <p>情绪树洞是一个匿名倾诉平台，你可以在这里记录心情、分享歌单。</p>
+            <h4>📝 如何发布树洞？</h4>
+            <p>点击导航栏的"发布"按钮，选择情绪标签，写下你的心事即可。</p>
+            <h4>🎵 如何上传歌单？</h4>
+            <p>在星球页面点击右下角"+"按钮，填写歌单信息即可。</p>
+            <h4>🍀 卜运怎么玩？</h4>
+            <p>每天在卜运页面抽签签到，连续7天可获得补签卡。</p>
+            <h4>💬 如何联系管理员？</h4>
+            <p>请通过"反馈"功能提交问题，管理员会尽快处理。</p>
+        </div>
+        <button class="btn-cancel" onclick="closeHelpModal();showSettingsModal();" style="margin-top:15px;width:100%;">← 返回设置</button>
+    </div>
+</div>
+
+<!-- 账户管理弹窗 -->
+<div id="accountModal" class="modal-overlay" style="display:none;" onclick="closeAccountModal()">
+    <div class="modal-content" style="width:400px;padding:30px;border-radius:16px;" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeAccountModal()">×</span>
+        <h3>🔒 账户管理</h3>
+        <div style="margin-top:20px;">
+            <label style="font-size:14px;color:#666;">原密码</label>
+            <input type="password" id="oldPassword" class="edit-input" placeholder="请输入原密码" style="width:100%;margin-bottom:15px;">
+            <label style="font-size:14px;color:#666;">新密码</label>
+            <input type="password" id="newPassword" class="edit-input" placeholder="请输入新密码（至少6位）" style="width:100%;margin-bottom:15px;">
+            <label style="font-size:14px;color:#666;">确认新密码</label>
+            <input type="password" id="confirmPassword" class="edit-input" placeholder="请再次输入新密码" style="width:100%;margin-bottom:20px;">
+            <button class="btn-confirm" onclick="changePassword()" style="width:100%;">保存修改</button>
+            <button class="btn-cancel" onclick="closeAccountModal();showSettingsModal();" style="margin-top:8px;width:100%;">← 返回设置</button>
+        </div>
+    </div>
+</div>
+
+<div id="playlistDetailModal" class="modal-overlay" style="display:none;" onclick="closePlaylistDetailModal()">
+    <div class="modal-content detail-modal-content" onclick="event.stopPropagation()">
+        <span class="modal-close" onclick="closePlaylistDetailModal()">×</span>
+        <div id="playlistDetailContent"></div>
+    </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/planet.js"></script>
+<script src="/js/profile.js"></script>
+</body>
+</html>

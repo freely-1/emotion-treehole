@@ -1,0 +1,74 @@
+<!-- A任务：广场页面 - 扑克牌翻转版 -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广场 - 情绪树洞</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/square.css">
+    <style>
+        .treehole-grid {
+            grid-template-columns: repeat(5, 1fr) !important;
+        }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<div th:replace="common/navbar :: navbar"></div>
+<!-- 发布弹窗 -->
+<div th:replace="common/navbar :: publishModal"></div>
+<!-- 登录弹窗 -->
+<div th:replace="common/navbar :: loginModal"></div>
+
+<!-- ========== 顶部固定标签栏 ========== -->
+<div class="square-top-bar">
+    <div class="tag-bar" id="tagBar">
+        <!-- 动态加载情绪标签 -->
+    </div>
+    <div class="sort-bar">
+        <span>排序：</span>
+        <span class="sort-option active" data-sort="1" onclick="changeSort(1)">📅 最新</span>
+        <span class="sort-option" data-sort="2" onclick="changeSort(2)">🔥 最火</span>
+    </div>
+</div>
+
+<!-- ========== 主容器 ========== -->
+<div class="square-container">
+    <!-- ========== 树洞卡片矩阵 ========== -->
+    <div class="treehole-grid" id="treeholeGrid">
+        <div class="empty-state">
+            <div class="empty-icon">🌳</div>
+            <p>加载中...</p>
+            <p class="empty-hint">正在为你寻找树洞</p>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 树洞详情弹窗 ========== -->
+<div id="detailModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeDetailModal()">
+    <div class="modal-content detail-modal">
+        <span class="modal-close" onclick="closeDetailModal()">×</span>
+        <div class="detail-left" id="detailContent">
+            <!-- 动态填充 -->
+        </div>
+        <div class="detail-right">
+            <div class="detail-actions" id="detailActions">
+                <!-- 操作按钮 -->
+            </div>
+            <div class="comment-list" id="commentList">
+                <!-- 评论列表 -->
+            </div>
+            <div class="comment-input">
+                <textarea id="commentInput" placeholder="发表个人看法..."></textarea>
+                <button onclick="submitComment()">💬 发布</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/login.js"></script>
+<script src="/js/square.js"></script>
+</body>
+</html>

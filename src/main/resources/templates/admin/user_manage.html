@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 管理后台</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <h2>🔐 管理后台</h2>
+        <a href="/admin/dashboard"><span>📊</span> 数据概览</a>
+        <a href="/admin/user_manage" class="active"><span>👥</span> 用户管理</a>
+        <a href="/admin/playlist_manage"><span>🎵</span> 歌单管理</a>
+        <a href="/admin/comment_manage"><span>💬</span> 评论管理</a>
+        <a href="/admin/tag_manage"><span>🏷️</span> 标签管理</a>
+        <a href="/admin/treehole_manage"><span>🌳</span> 树洞管理</a>
+        <a href="/admin/admin_manage"><span>👨‍💼</span> 员工账户</a>
+        <a href="#" onclick="adminLogout()" style="margin-top:30px;"><span>🚪</span> 退出登录</a>
+    </div>
+
+    <div class="admin-main">
+        <h1>👥 用户管理</h1>
+
+        <div class="data-table">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>手机号</th>
+                    <th>昵称</th>
+                    <th>等级</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>注册时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="userTableBody">
+                <tr><td colspan="8" style="text-align:center;color:#999;">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var adminToken = localStorage.getItem('token');
+    if (!adminToken) { window.location.href = '/'; }
+
+    (function() {
+        var path = window.location.pathname;
+        document.querySelectorAll('.admin-sidebar a').forEach(function(a) {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === path) a.classList.add('active');
+        });
+    })();
+
+
+    loadUsers();
+
+    function loadUsers() {
+        var tbody = document.getElementById('userTableBody');
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;">加载中...</td></tr>';
+
+        fetch('/api/admin/users', {
+            headers: {'Authorization': 'Bearer ' + adminToken}
+        })
+            .then(function(res) {
+                return res.json();
+            })
+            .then(function(data) {
+                if (data.code === 200 && data.data) {
+                    var users = data.data;
+                    if (users.length > 0) {
+                        var html = '';
+                        for (var i = 0; i < users.length; i++) {
+                            var user = users[i];
+                            var roleText = user.role === 1 ? '管理员' : '普通用户';
+                            var roleColor = user.role === 1 ? '#e74c3c' : '#3498db';
+                            var statusText = user.status === 0 ? '✅ 正常' : '❌ 禁用';
+
+                            var actions = '';
+                            if (user.status === 0) {
+                                actions += '<button class="btn-action btn-delete" onclick="disableUser(' + user.userId + ')">禁用</button> ';
+                            } else {
+                                actions += '<button class="btn-action btn-view" onclick="enableUser(' + user.userId + ')">启用</button> ';
+                            }
+                            if (user.role === 0) {
+                                actions += '<button class="btn-action btn-view" onclick="setAdmin(' + user.userId + ')">设为管理员</button>';
+                            } else {
+                                actions += '<button class="btn-action btn-delete" onclick="setUser(' + user.userId + ')">取消管理员</button>';
+                            }
+
+                            html += '<tr>' +
+                                '<td>' + user.userId + '</td>' +
+                                '<td>' + user.phone + '</td>' +
+                                '<td>' + (user.nickname || '未设置') + '</td>' +
+                                '<td>LV.' + (user.level || 1) + '</td>' +
+                                '<td><span style="color:' + roleColor + ';font-weight:bold;">' + roleText + '</span></td>' +
+                                '<td>' + statusText + '</td>' +
+                                '<td>' + (user.createTime ? user.createTime.substring(0, 10) : '-') + '</td>' +
+                                '<td>' + actions + '</td>' +
+                                '</tr>';
+                        }
+                        tbody.innerHTML = html;
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;">暂无用户</td></tr>';
+                    }
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#e74c3c;">数据异常</td></tr>';
+                }
+            })
+            .catch(function(err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#e74c3c;">加载失败，请刷新重试</td></tr>';
+            });
+    }
+
+    function sendPost(url, body, msg) {
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + adminToken
+            },
+            body: JSON.stringify(body)
+        })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.code === 200) {
+                    alert(msg || '操作成功');
+                    loadUsers();
+                } else {
+                    alert(d.msg || '操作失败');
+                }
+            });
+    }
+
+    function disableUser(userId) {
+        if (confirm('确定要禁用该用户吗？')) {
+            sendPost('/api/admin/user/disable', {userId: userId}, '已禁用');
+        }
+    }
+
+    function enableUser(userId) {
+        if (confirm('确定要启用该用户吗？')) {
+            sendPost('/api/admin/user/enable', {userId: userId}, '已启用');
+        }
+    }
+
+    function setAdmin(userId) {
+        if (confirm('确定要设为管理员吗？')) {
+            sendPost('/api/admin/user/setAdmin', {userId: userId}, '已设为管理员');
+        }
+    }
+
+    function setUser(userId) {
+        if (confirm('确定要取消管理员权限吗？')) {
+            sendPost('/api/admin/user/setUser', {userId: userId}, '已取消管理员');
+        }
+    }
+
+    function adminLogout() {
+        localStorage.removeItem('token');
+        window.location.href = '/';
+    }
+</script>
+</body>
+</html>

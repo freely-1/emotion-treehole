@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A任务：树洞评论SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.HoleCommentMapper">
+
+    <insert id="insert" parameterType="com.emotion.entity.HoleComment">
+        INSERT INTO hole_comment(hole_id, user_id, content, like_count, create_time)
+        VALUES(#{holeId}, #{userId}, #{content}, 0, NOW())
+    </insert>
+
+    <select id="selectByHoleId" resultType="com.emotion.entity.HoleComment">
+        SELECT c.*, u.nickname as user_name, u.avatar as user_avatar
+        FROM hole_comment c
+        LEFT JOIN user u ON c.user_id = u.user_id
+        WHERE c.hole_id = #{holeId}
+        <choose>
+            <when test="sortType == 'hot'">ORDER BY c.like_count DESC</when>
+            <otherwise>ORDER BY c.create_time DESC</otherwise>
+        </choose>
+    </select>
+
+    <select id="selectByUserId" resultType="com.emotion.entity.HoleComment">
+        SELECT c.*, u.nickname as user_name
+        FROM hole_comment c
+                 LEFT JOIN user u ON c.user_id = u.user_id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <update id="updateLikeCount">
+        UPDATE hole_comment SET like_count = like_count + #{delta} WHERE comment_id = #{commentId}
+    </update>
+</mapper>

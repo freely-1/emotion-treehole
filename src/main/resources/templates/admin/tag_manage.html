@@ -1,0 +1,290 @@
+<!-- B任务：标签管理页 -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标签管理 - 管理后台</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        .add-tag-form {
+            background: white;
+            border-radius: 6px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+        .add-tag-form h3 {
+            font-size: 15px;
+            margin-bottom: 13px;
+            color: #333;
+        }
+        .form-row {
+            display: flex;
+            gap: 13px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group label {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+        .form-group input[type="text"] {
+            padding: 7px 9px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 15px;
+            width: 175px;
+            transition: border-color 0.2s;
+        }
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .color-picker-group input[type="color"] {
+            width: 30px;
+            height: 25px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px;
+        }
+        .color-preview {
+            width: 30px;
+            height: 25px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            transition: background 0.2s;
+        }
+        .color-code {
+            font-size: 11px;
+            color: #666;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .btn-add-tag {
+            padding: 7px 18px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: background 0.2s;
+            height: 27px;
+        }
+        .btn-add-tag:hover {
+            background: #2980b9;
+        }
+        .tag-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #666;
+        }
+        .tag-preview-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 8px;
+            color: white;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <h2>🔐 管理后台</h2>
+        <a href="/admin/dashboard"><span>📊</span> 数据概览</a>
+        <a href="/admin/user_manage"><span>👥</span> 用户管理</a>
+        <a href="/admin/playlist_manage"><span>🎵</span> 歌单管理</a>
+        <a href="/admin/comment_manage"><span>💬</span> 评论管理</a>
+        <a href="/admin/tag_manage" class="active"><span>🏷️</span> 标签管理</a>
+        <a href="/admin/treehole_manage"><span>🌳</span> 树洞管理</a>
+        <a href="/admin/admin_manage"><span>👨‍💼</span> 员工账户</a>
+        <a href="#" onclick="adminLogout()" style="margin-top:30px;"><span>🚪</span> 退出登录</a>
+    </div>
+
+    <div class="admin-main">
+        <h1>🏷️ 情绪标签管理</h1>
+
+        <!-- 添加新标签 -->
+        <div class="add-tag-form">
+            <h3>➕ 添加新标签</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>标签名称</label>
+                    <input type="text" id="newTagName" placeholder="如：感动、兴奋" maxlength="10">
+                </div>
+                <div class="form-group">
+                    <label>标签颜色</label>
+                    <div class="color-picker-group">
+                        <input type="color" id="newTagColor" value="#3498db" oninput="updateColorPreview()">
+                        <div class="color-preview" id="colorPreview" style="background:#3498db;"></div>
+                        <span class="color-code" id="colorCode">#3498db</span>
+                    </div>
+                </div>
+                <button class="btn-add-tag" onclick="addTag()">添加标签</button>
+            </div>
+            <div class="tag-preview-row">
+                <span>预览效果：</span>
+                <span class="tag-preview-badge" id="tagPreview">标签示例</span>
+                <span style="margin-left:10px;">← 这就是标签在前端的样子</span>
+            </div>
+        </div>
+
+        <!-- 标签列表 -->
+        <div style="background:white;border-radius:6px;padding:15px;box-shadow:0 1px 5px rgba(0,0,0,0.05);">
+            <h3 style="font-size:14px;margin-bottom:10px;">📋 已有标签</h3>
+            <div class="data-table">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标签名称</th>
+                        <th>颜色</th>
+                        <th>颜色预览</th>
+                        <th>排序</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tagTableBody">
+                    <tr><td colspan="6" style="text-align:center;color:#999;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var adminToken = localStorage.getItem('token');
+    if (!adminToken) { window.location.href = '/'; }
+
+    (function() {
+        var path = window.location.pathname;
+        document.querySelectorAll('.admin-sidebar a').forEach(function(a) {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === path) a.classList.add('active');
+        });
+    })();
+
+    function updateColorPreview() {
+        var color = document.getElementById('newTagColor').value;
+        document.getElementById('colorPreview').style.background = color;
+        document.getElementById('colorCode').textContent = color;
+        document.getElementById('tagPreview').style.background = color;
+    }
+
+    updateColorPreview();
+
+    document.getElementById('newTagName').addEventListener('input', function() {
+        var name = this.value || '标签示例';
+        document.getElementById('tagPreview').textContent = name;
+    });
+
+    loadTags();
+
+    function loadTags() {
+        fetch('/api/admin/tags', {
+            headers: {'Authorization': 'Bearer ' + adminToken}
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    var tbody = document.getElementById('tagTableBody');
+                    if (data.data && data.data.length > 0) {
+                        tbody.innerHTML = data.data.map(function(tag) {
+                            return '<tr>' +
+                                '<td>' + tag.tagId + '</td>' +
+                                '<td style="font-size:12px;font-weight:bold;">' + tag.tagName + '</td>' +
+                                '<td>' + tag.color + '</td>' +
+                                '<td><div style="width:20px;height:20px;background:' + tag.color + ';border-radius:3px;border:1px solid #ddd;"></div></td>' +
+                                '<td>' + tag.sortOrder + '</td>' +
+                                '<td><button class="btn-action btn-delete" onclick="deleteTag(' + tag.tagId + ')">删除</button></td>' +
+                                '</tr>';
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无标签</td></tr>';
+                    }
+                }
+            });
+    }
+
+    function addTag() {
+        var name = document.getElementById('newTagName').value.trim();
+        var color = document.getElementById('newTagColor').value;
+
+        if (!name) {
+            alert('请输入标签名称');
+            return;
+        }
+
+        fetch('/api/admin/tag/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + adminToken
+            },
+            body: JSON.stringify({tagName: name, color: color})
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    alert('标签添加成功！');
+                    document.getElementById('newTagName').value = '';
+                    document.getElementById('tagPreview').textContent = '标签示例';
+                    loadTags();
+                } else {
+                    alert(data.msg);
+                }
+            });
+    }
+
+    function deleteTag(tagId) {
+        if (confirm('确定要删除这个标签吗？')) {
+            fetch('/api/admin/tag/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({tagId: tagId})
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        alert('删除成功');
+                        loadTags();
+                    } else {
+                        alert(data.msg);
+                    }
+                });
+        }
+    }
+
+    function adminLogout() {
+        localStorage.removeItem('token');
+        window.location.href = '/';
+    }
+</script>
+</body>
+</html>

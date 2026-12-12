@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>数据概览 - 管理后台</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        .chart-wrapper {
+            width: 100%;
+            height: 250px;
+            margin-top: 10px;
+        }
+        .chart-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .chart-tab {
+            padding: 6px 14px;
+            border: 1px solid #ddd;
+            border-radius: 13px;
+            cursor: pointer;
+            font-size: 12px;
+            background: #f5f5f5;
+            color: #666;
+        }
+        .chart-tab:hover { background: #e0e0e0; }
+        .chart-tab.active { background: #3498db; color: white; border-color: #3498db; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <h2>🔐 管理后台</h2>
+        <a href="/admin/dashboard" class="active"><span>📊</span> 数据概览</a>
+        <a href="/admin/user_manage"><span>👥</span> 用户管理</a>
+        <a href="/admin/playlist_manage"><span>🎵</span> 歌单管理</a>
+        <a href="/admin/comment_manage"><span>💬</span> 评论管理</a>
+        <a href="/admin/tag_manage"><span>🏷️</span> 标签管理</a>
+        <a href="/admin/treehole_manage"><span>🌳</span> 树洞管理</a>
+        <a href="/admin/admin_manage"><span>👨‍💼</span> 员工账户</a>
+        <a href="#" onclick="adminLogout()" style="margin-top:15px;"><span>🚪</span> 退出登录</a>
+    </div>
+
+    <div class="admin-main">
+        <h1>📊 数据概览</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card" onclick="switchChart('userMonthly')" style="cursor:pointer;">
+                <h3>👥 用户总数</h3>
+                <p id="userCount">-</p>
+            </div>
+            <div class="stat-card" onclick="switchChart('treeholeDaily')" style="cursor:pointer;">
+                <h3>🌳 树洞总数</h3>
+                <p id="treeholeCount">-</p>
+            </div>
+            <div class="stat-card" onclick="switchChart('playlistMonthly')" style="cursor:pointer;">
+                <h3>🎵 歌单总数</h3>
+                <p id="playlistCount">-</p>
+            </div>
+            <div class="stat-card" onclick="switchChart('commentDaily')" style="cursor:pointer;">
+                <h3>💬 评论总数</h3>
+                <p id="commentCount">-</p>
+            </div>
+        </div>
+
+        <div style="background:white;border-radius:6px;padding:15px;margin-top:15px;">
+            <h2 style="text-align:center;margin-bottom:10px;font-size:14px;">📈 数据趋势图</h2>
+
+            <div class="chart-tabs" id="chartTabs">
+                <span class="chart-tab active" onclick="switchChart('userMonthly')">👥 用户每月增长</span>
+                <span class="chart-tab" onclick="switchChart('treeholeDaily')">🌳 树洞每日增长</span>
+                <span class="chart-tab" onclick="switchChart('playlistMonthly')">🎵 歌单每月增长</span>
+                <span class="chart-tab" onclick="switchChart('commentDaily')">💬 评论每日增长</span>
+            </div>
+
+            <div class="chart-wrapper" id="mainChart"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var adminToken = localStorage.getItem('token');
+    if (!adminToken) { window.location.href = '/'; }
+
+    (function() {
+        var path = window.location.pathname;
+        var links = document.querySelectorAll('.admin-sidebar a');
+        links.forEach(function(a) {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === path) {
+                a.classList.add('active');
+            }
+        });
+    })();
+
+    var myChart = null;
+    var currentType = 'userMonthly';
+    var cachedData = {};
+
+    fetch('/api/admin/dashboard', {
+        headers: {'Authorization': 'Bearer ' + adminToken}
+    })
+        .then(r => r.json())
+        .then(d => {
+            if (d.code === 200) {
+                document.getElementById('userCount').textContent = d.data.userCount || 0;
+                document.getElementById('treeholeCount').textContent = d.data.treeholeCount || 0;
+                document.getElementById('playlistCount').textContent = d.data.playlistCount || 0;
+                document.getElementById('commentCount').textContent = d.data.commentCount || 0;
+            }
+        });
+
+    setTimeout(initChart, 300);
+
+    function initChart() {
+        var box = document.getElementById('mainChart');
+        if (!box || box.offsetWidth === 0) {
+            setTimeout(initChart, 200);
+            return;
+        }
+        myChart = echarts.init(box);
+        loadChart('userMonthly');
+    }
+
+    window.onresize = function() {
+        if (myChart) myChart.resize();
+    };
+
+    function switchChart(type) {
+        currentType = type;
+        var tabs = document.querySelectorAll('.chart-tab');
+        tabs.forEach(function(t, i) {
+            t.classList.remove('active');
+            if (['userMonthly','treeholeDaily','playlistMonthly','commentDaily'].indexOf(type) === i) {
+                t.classList.add('active');
+            }
+        });
+        loadChart(type);
+    }
+
+    function loadChart(type) {
+        if (!myChart) return;
+        if (cachedData[type]) {
+            renderChart(type, cachedData[type]);
+            return;
+        }
+        var urls = {
+            'userMonthly': '/api/admin/chart/userMonthly',
+            'treeholeDaily': '/api/admin/chart/treeholeDaily',
+            'playlistMonthly': '/api/admin/chart/playlistMonthly',
+            'commentDaily': '/api/admin/chart/commentDaily'
+        };
+        fetch(urls[type], {
+            headers: {'Authorization': 'Bearer ' + adminToken}
+        })
+            .then(r => r.json())
+            .then(d => {
+                if (d.code === 200) {
+                    cachedData[type] = d.data;
+                    renderChart(type, d.data);
+                }
+            });
+    }
+
+    function renderChart(type, data) {
+        var values = data.values || [];
+        var maxVal = values.length > 0 ? Math.max.apply(null, values) : 0;
+        var yMax = Math.max(Math.ceil(maxVal * 1.2), 10);
+        var interval = Math.ceil(yMax / 10);
+        yMax = interval * 10;
+
+        var colors = {
+            'userMonthly': '#3498db',
+            'treeholeDaily': '#52C41A',
+            'playlistMonthly': '#e74c3c',
+            'commentDaily': '#f39c12'
+        };
+
+        myChart.setOption({
+            title: { text: data.chartTitle || '', left: 'center', textStyle: { fontSize: 14 } },
+            tooltip: { trigger: 'axis', textStyle: { fontSize: 11 } },
+            grid: { left: 35, right: 25, top: 35, bottom: 40 },
+            xAxis: {
+                type: 'category',
+                data: data.labels || [],
+                axisLabel: { fontSize: 10, rotate: type.includes('Daily') ? 45 : 0 }
+            },
+            yAxis: {
+                type: 'value', min: 0, max: yMax, interval: interval,
+                axisLabel: { fontSize: 10 },
+                splitLine: { lineStyle: { type: 'dashed' } }
+            },
+            series: [{
+                type: 'line', data: values, smooth: true,
+                symbol: 'circle', symbolSize: 4,
+                lineStyle: { width: 1.5, color: colors[type] },
+                itemStyle: { color: colors[type] },
+                areaStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        {offset: 0, color: colors[type] + '50'},
+                        {offset: 1, color: colors[type] + '05'}
+                    ])
+                },
+                markLine: {
+                    silent: true, symbol: 'none',
+                    data: [{type: 'average', name: '平均'}],
+                    label: { fontSize: 9 },
+                    lineStyle: { type: 'dashed', color: '#e74c3c', width: 1 }
+                }
+            }]
+        }, true);
+        myChart.resize();
+    }
+
+    function adminLogout() {
+        localStorage.removeItem('token');
+        window.location.href = '/';
+    }
+</script>
+</body>
+</html>

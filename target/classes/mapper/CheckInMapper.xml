@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A任务：签到记录SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.CheckInMapper">
+
+    <insert id="insert">
+        INSERT INTO check_in(user_id, check_date, fortune_type, fortune_text, emotion_tag, is_repair, create_time)
+        VALUES(#{userId}, #{checkDate}, #{fortuneType}, #{fortuneText}, #{emotionTag}, #{isRepair}, NOW())
+    </insert>
+
+    <select id="selectByUserAndDate" resultType="com.emotion.entity.CheckIn">
+        SELECT * FROM check_in WHERE user_id = #{userId} AND check_date = #{date}
+    </select>
+
+    <select id="selectByUserAndMonth" resultType="com.emotion.entity.CheckIn">
+        SELECT * FROM check_in
+        WHERE user_id = #{userId} AND check_date LIKE CONCAT(#{month}, '%')
+        ORDER BY check_date
+    </select>
+</mapper>

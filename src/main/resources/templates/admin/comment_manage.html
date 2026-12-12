@@ -1,0 +1,251 @@
+<!-- B任务：评论管理页 -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评论管理 - 管理后台</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        .view-modal {
+            width: 500px;
+            max-width: 95vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .view-modal h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .view-modal .info-row {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+        .view-modal .info-row span {
+            font-weight: bold;
+            color: #333;
+        }
+        .view-modal .content-box {
+            background: #f5f5f5;
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 8px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 225px;
+            overflow-y: auto;
+        }
+        .view-modal::-webkit-scrollbar { width: 4px; }
+        .view-modal::-webkit-scrollbar-track { background: transparent; }
+        .view-modal::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 2px; }
+        .content-box::-webkit-scrollbar { width: 4px; }
+        .content-box::-webkit-scrollbar-track { background: transparent; }
+        .content-box::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 2px; }
+        .btn-view { background: #3498db; color: white; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <h2>🔐 管理后台</h2>
+        <a href="/admin/dashboard"><span>📊</span> 数据概览</a>
+        <a href="/admin/user_manage"><span>👥</span> 用户管理</a>
+        <a href="/admin/playlist_manage"><span>🎵</span> 歌单管理</a>
+        <a href="/admin/comment_manage" class="active"><span>💬</span> 评论管理</a>
+        <a href="/admin/tag_manage"><span>🏷️</span> 标签管理</a>
+        <a href="/admin/treehole_manage"><span>🌳</span> 树洞管理</a>
+        <a href="/admin/admin_manage"><span>👨‍💼</span> 员工账户</a>
+        <a href="#" onclick="adminLogout()" style="margin-top:30px;"><span>🚪</span> 退出登录</a>
+    </div>
+
+    <div class="admin-main">
+        <h1>💬 评论管理</h1>
+
+        <div style="margin-bottom:20px;">
+            <label style="font-size:12px;margin-right:8px;">筛选类型：</label>
+            <select id="commentType" onchange="loadComments()" style="font-size:12px;padding:4px 8px;border-radius:4px;">
+                <option value="all">全部</option>
+                <option value="treehole">树洞评论</option>
+                <option value="playlist">歌单评论</option>
+            </select>
+        </div>
+
+        <div class="data-table">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>类型</th>
+                    <th>情绪分类</th>
+                    <th>内容摘要</th>
+                    <th>用户</th>
+                    <th>点赞</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="commentTableBody">
+                <tr><td colspan="8" style="text-align:center;color:#999;">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 查看弹窗 -->
+<div id="viewModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content view-modal">
+        <span class="modal-close" onclick="closeViewModal()">×</span>
+        <h3 id="viewTitle"></h3>
+        <div id="viewBody"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        var path = window.location.pathname;
+        document.querySelectorAll('.admin-sidebar a').forEach(function(a) {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === path) a.classList.add('active');
+        });
+    })();
+
+    var adminToken = localStorage.getItem('token');
+    if (!adminToken) { window.location.href = '/'; }
+
+    var allData = [];
+
+    loadComments();
+
+    function loadComments() {
+        var type = document.getElementById('commentType').value;
+        document.getElementById('commentTableBody').innerHTML =
+            '<tr><td colspan="8" style="text-align:center;color:#999;">加载中...</td></tr>';
+
+        Promise.all([
+            fetch('/api/admin/treeholes', {
+                headers: {'Authorization': 'Bearer ' + adminToken}
+            }).then(r => r.json()),
+            fetch('/api/admin/playlists', {
+                headers: {'Authorization': 'Bearer ' + adminToken}
+            }).then(r => r.json())
+        ])
+            .then(function(results) {
+                allData = [];
+
+                if (results[0].code === 200 && results[0].data) {
+                    results[0].data.forEach(function(t) {
+                        allData.push({
+                            id: t.holeId, type: 'treehole', typeName: '树洞',
+                            emotion: t.tagName || '未知', emotionColor: t.tagColor || '#999',
+                            content: t.content || '',
+                            user: t.isAnonymous ? '匿名用户' : (t.userName || '未知'),
+                            like: t.likeCount || 0, commentCount: t.commentCount || 0,
+                            collectCount: t.collectCount || 0, shareCount: t.shareCount || 0,
+                            time: t.createTime || ''
+                        });
+                    });
+                }
+
+                if (results[1].code === 200 && results[1].data) {
+                    results[1].data.forEach(function(p) {
+                        allData.push({
+                            id: p.playlistId, type: 'playlist', typeName: '歌单',
+                            emotion: p.tagName || '未知', emotionColor: p.tagColor || '#999',
+                            content: p.title || '', user: p.userName || '未知',
+                            like: p.likeCount || 0, commentCount: p.commentCount || 0,
+                            collectCount: p.collectCount || 0, shareCount: p.shareCount || 0,
+                            time: p.createTime || ''
+                        });
+                    });
+                }
+
+                var filtered = allData;
+                if (type === 'treehole') filtered = allData.filter(function(c) { return c.type === 'treehole'; });
+                else if (type === 'playlist') filtered = allData.filter(function(c) { return c.type === 'playlist'; });
+
+                var tbody = document.getElementById('commentTableBody');
+                if (filtered.length > 0) {
+                    tbody.innerHTML = filtered.map(function(c) {
+                        var typeBadge = c.type === 'treehole'
+                            ? '<span style="background:#3498db;color:white;padding:2px 5px;border-radius:5px;font-size:10px;">树洞</span>'
+                            : '<span style="background:#f39c12;color:white;padding:2px 5px;border-radius:5px;font-size:10px;">歌单</span>';
+                        var emotionBadge = '<span style="background:' + c.emotionColor + ';color:white;padding:2px 5px;border-radius:5px;font-size:10px;">' + c.emotion + '</span>';
+                        var summary = c.content.length > 25 ? c.content.substring(0, 25) + '...' : c.content;
+                        return '<tr>' +
+                            '<td>' + c.id + '</td>' +
+                            '<td>' + typeBadge + '</td>' +
+                            '<td>' + emotionBadge + '</td>' +
+                            '<td>' + summary + '</td>' +
+                            '<td>' + c.user + '</td>' +
+                            '<td>❤️ ' + c.like + '</td>' +
+                            '<td>' + (c.time ? c.time.substring(0, 10) : '-') + '</td>' +
+                            '<td>' +
+                            '<button class="btn-action btn-view" onclick="viewDetail(' + c.id + ', \'' + c.type + '\')">查看</button>' +
+                            '<button class="btn-action btn-delete" onclick="deleteItem(' + c.id + ', \'' + c.type + '\', \'' + c.typeName + '\')">删除</button>' +
+                            '</td>' +
+                            '</tr>';
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;">暂无数据</td></tr>';
+                }
+            });
+    }
+
+    function viewDetail(id, type) {
+        var item = allData.find(function(c) { return c.id === id && c.type === type; });
+        if (!item) return;
+        var emotionBadge = '<span style="background:' + item.emotionColor + ';color:white;padding:2px 7px;border-radius:6px;font-size:11px;">' + item.emotion + '</span>';
+        var typeBadge = item.type === 'treehole'
+            ? '<span style="background:#3498db;color:white;padding:2px 7px;border-radius:6px;font-size:11px;">树洞</span>'
+            : '<span style="background:#f39c12;color:white;padding:2px 7px;border-radius:6px;font-size:11px;">歌单</span>';
+        document.getElementById('viewTitle').innerHTML = typeBadge + ' 详情 #' + id;
+        var html = '';
+        html += '<div class="info-row"><span>情绪分类：</span>' + emotionBadge + '</div>';
+        html += '<div class="info-row"><span>发布者：</span>' + item.user + '</div>';
+        html += '<div class="info-row"><span>点赞：</span>❤️ ' + item.like + ' &nbsp;&nbsp; <span>评论：</span>💬 ' + item.commentCount + ' &nbsp;&nbsp; <span>收藏：</span>⭐ ' + item.collectCount + ' &nbsp;&nbsp; <span>分享：</span>↗️ ' + item.shareCount + '</div>';
+        html += '<div class="info-row"><span>时间：</span>' + (item.time || '-') + '</div>';
+        html += '<div style="font-size:11px;font-weight:bold;margin-top:8px;">内容：</div>';
+        html += '<div class="content-box">' + item.content + '</div>';
+        document.getElementById('viewBody').innerHTML = html;
+        document.getElementById('viewModal').style.display = 'flex';
+    }
+
+    function closeViewModal() {
+        document.getElementById('viewModal').style.display = 'none';
+    }
+
+    document.getElementById('viewModal').addEventListener('click', function(e) {
+        if (e.target === this) closeViewModal();
+    });
+
+    function deleteItem(id, type, typeName) {
+        if (!confirm('确定要删除这条' + typeName + '吗？\nID: ' + id)) return;
+        var url = type === 'treehole' ? '/api/admin/treehole/delete' : '/api/admin/playlist/delete';
+        var bodyKey = type === 'treehole' ? 'holeId' : 'playlistId';
+        var body = {};
+        body[bodyKey] = id;
+        fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + adminToken},
+            body: JSON.stringify(body)
+        })
+            .then(r => r.json())
+            .then(d => {
+                if (d.code === 200) { alert('删除成功'); loadComments(); }
+                else { alert(d.msg); }
+            });
+    }
+
+    function adminLogout() {
+        localStorage.removeItem('token');
+        window.location.href = '/';
+    }
+</script>
+</body>
+</html>

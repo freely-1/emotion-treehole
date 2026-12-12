@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- B任务：当月收藏统计SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.MonthlyCollectMapper">
+
+    <insert id="insertOrUpdate">
+        INSERT INTO monthly_collect(playlist_id, collect_count, stat_month, update_time)
+        VALUES(#{playlistId}, #{count}, #{month}, NOW())
+            ON DUPLICATE KEY UPDATE collect_count = #{count}, update_time = NOW()
+    </insert>
+
+    <select id="selectByPlaylistAndMonth" resultType="com.emotion.entity.MonthlyCollect">
+        SELECT * FROM monthly_collect
+        WHERE playlist_id = #{playlistId} AND stat_month = #{month}
+    </select>
+</mapper>

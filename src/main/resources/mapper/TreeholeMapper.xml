@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A任务：树洞SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.TreeholeMapper">
+
+    <insert id="insert" parameterType="com.emotion.entity.Treehole" useGeneratedKeys="true" keyProperty="holeId">
+        INSERT INTO treehole(user_id, title, tag_id, content, is_anonymous, like_count, comment_count, collect_count, share_count, status, create_time)
+        VALUES(#{userId}, #{title}, #{tagId}, #{content}, #{isAnonymous}, 0, 0, 0, 0, 0, NOW())
+    </insert>
+
+    <select id="selectByTagId" resultType="com.emotion.entity.Treehole">
+        SELECT t.*, u.nickname as user_name, u.avatar as user_avatar, e.tag_name, e.color as tag_color
+        FROM treehole t
+        LEFT JOIN user u ON t.user_id = u.user_id
+        LEFT JOIN emotion_tag e ON t.tag_id = e.tag_id
+        WHERE t.tag_id = #{tagId} AND t.status = 0
+        <choose>
+            <when test="sortType == 2">ORDER BY t.like_count DESC</when>
+            <otherwise>ORDER BY t.create_time DESC</otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 【确认有这个SQL】 -->
+    <select id="selectAll" resultType="com.emotion.entity.Treehole">
+        SELECT t.*, u.nickname as user_name, u.avatar as user_avatar, e.tag_name, e.color as tag_color
+        FROM treehole t
+        LEFT JOIN user u ON t.user_id = u.user_id
+        LEFT JOIN emotion_tag e ON t.tag_id = e.tag_id
+        WHERE t.status = 0
+        <choose>
+            <when test="sortType == 2">ORDER BY t.like_count DESC</when>
+            <otherwise>ORDER BY t.create_time DESC</otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectById" resultType="com.emotion.entity.Treehole">
+        SELECT t.*, u.nickname as user_name, u.avatar as user_avatar, e.tag_name, e.color as tag_color
+        FROM treehole t
+                 LEFT JOIN user u ON t.user_id = u.user_id
+                 LEFT JOIN emotion_tag e ON t.tag_id = e.tag_id
+        WHERE t.hole_id = #{holeId}
+    </select>
+
+    <select id="selectByUserId" resultType="com.emotion.entity.Treehole">
+        SELECT t.*, u.nickname as user_name, e.tag_name, e.color as tag_color
+        FROM treehole t
+                 LEFT JOIN user u ON t.user_id = u.user_id
+                 LEFT JOIN emotion_tag e ON t.tag_id = e.tag_id
+        WHERE t.user_id = #{userId} AND t.status = 0
+        ORDER BY t.create_time DESC
+            LIMIT #{offset}, #{limit}
+    </select>
+
+    <update id="updateLikeCount">
+        UPDATE treehole SET like_count = like_count + #{delta} WHERE hole_id = #{holeId}
+    </update>
+
+    <update id="updateCommentCount">
+        UPDATE treehole SET comment_count = comment_count + #{delta} WHERE hole_id = #{holeId}
+    </update>
+
+    <update id="updateCollectCount">
+        UPDATE treehole SET collect_count = collect_count + #{delta} WHERE hole_id = #{holeId}
+    </update>
+
+    <update id="updateShareCount">
+        UPDATE treehole SET share_count = share_count + #{delta} WHERE hole_id = #{holeId}
+    </update>
+</mapper>

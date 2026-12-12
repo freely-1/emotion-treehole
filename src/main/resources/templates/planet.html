@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星球 - 情绪树洞</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/planet.css">
+</head>
+<body>
+
+<!-- 导航栏 -->
+<div th:replace="common/navbar :: navbar"></div>
+<div th:replace="common/navbar :: publishModal"></div>
+<div th:replace="common/navbar :: loginModal"></div>
+
+<!-- 顶部标签栏 -->
+<div class="planet-top-bar">
+    <div class="planet-tag-bar" id="planetTagBar">
+        <!-- 动态加载情绪标签 -->
+    </div>
+    <div style="height:10px;"></div>
+</div>
+
+<!-- 主容器 -->
+<div class="planet-container">
+    <div class="top-playlist-section" id="topPlaylistSection"></div>
+
+    <div class="playlist-forum-list" id="playlistForumList">
+        <div class="loading-hint">🎵 加载中...</div>
+    </div>
+
+    <div class="load-more-container" id="loadMoreContainer">
+        <button class="load-more-btn" id="loadMoreBtn" onclick="loadMorePlaylists()" style="display: none;">加载更多</button>
+        <div class="no-more-hint" id="noMoreHint" style="display: none;">✨ 已经到底啦 ~ 没有更多歌单了 ✨</div>
+    </div>
+</div>
+
+<!-- 上传歌单悬浮按钮 -->
+<div class="upload-circle" onclick="showUploadPlaylistModal()">
+    <span>+</span>
+</div>
+
+<!-- 音乐播放按钮 -->
+<div class="music-circle" onclick="showMusicPlayer()" title="音乐播放器">
+    <span>🎵</span>
+</div>
+
+<!-- 上传歌单弹窗 -->
+<div id="uploadPlaylistModal" class="modal-overlay" style="display:none;" onclick="closeUploadPlaylistModal()">
+    <div class="modal-content upload-modal" onclick="event.stopPropagation()">
+        <span class="modal-close" onclick="closeUploadPlaylistModal()">×</span>
+        <h3>🎵 上传歌单</h3>
+        <div class="upload-field">
+            <label>歌单名称</label>
+            <input type="text" id="uploadPlaylistTitle" placeholder="给你的歌单起个名字（2-50字）">
+        </div>
+        <div class="upload-field">
+            <label>歌单封面</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <img id="uploadCoverPreview" src="/images/default-cover.png" style="width:80px;height:80px;border-radius:8px;object-fit:cover;border:1px solid #ddd;">
+                <div>
+                    <input type="file" id="uploadCoverFileInput" accept="image/*" style="display:none;" onchange="previewUploadCover(this)">
+                    <button type="button" onclick="document.getElementById('uploadCoverFileInput').click()" style="padding:8px 16px;background:#f0f0f0;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:14px;">选择封面</button>
+                    <p style="font-size:11px;color:#999;margin-top:4px;">不选则使用默认封面</p>
+                </div>
+            </div>
+        </div>
+        <div class="upload-field">
+            <label>情绪标签</label>
+            <select id="uploadPlaylistTag">
+                <option value="">选择情绪标签</option>
+                <option value="1">😊 开心</option>
+                <option value="2">😡 愤怒</option>
+                <option value="3">😢 悲伤</option>
+                <option value="4">😰 焦虑</option>
+                <option value="5">😌 平静</option>
+            </select>
+        </div>
+        <div class="upload-field">
+            <label>收听平台</label>
+            <input type="text" id="uploadPlaylistPlatform" placeholder="如：网易云音乐、QQ音乐、Spotify">
+        </div>
+        <div class="upload-field">
+            <label>歌曲列表</label>
+            <div id="uploadPlaylistSongList">
+                <div class="song-row">
+                    <input type="text" placeholder="歌曲名" class="song-name-input">
+                    <input type="text" placeholder="歌手" class="singer-input">
+                    <button class="remove-song-btn" onclick="this.parentElement.remove()" style="display: none;">×</button>
+                </div>
+            </div>
+            <button type="button" class="add-song-btn" onclick="addUploadSongRow()">+ 添加歌曲</button>
+        </div>
+        <button class="submit-btn" onclick="submitUploadPlaylist()">🎵 发布歌单</button>
+    </div>
+</div>
+
+<!-- 歌单详情弹窗 -->
+<div id="playlistDetailModal" class="modal-overlay" style="display:none;" onclick="closePlaylistDetailModal()">
+    <div class="modal-content detail-modal-content" onclick="event.stopPropagation()">
+        <span class="modal-close" onclick="closePlaylistDetailModal()">×</span>
+        <div id="playlistDetailContent"></div>
+    </div>
+</div>
+
+<!-- 音乐播放器弹窗 -->
+<div id="musicPlayerModal" class="modal-overlay" style="display:none;" onclick="closeMusicPlayer()">
+    <div class="modal-content" style="width:500px;max-height:80vh;overflow-y:auto;padding:25px;border-radius:16px;background:var(--card-bg);position:relative;" onclick="event.stopPropagation();">
+        <span class="modal-close" onclick="closeMusicPlayer()">×</span>
+        <h3 style="text-align:center;margin-bottom:15px;">🎵 树洞音乐台</h3>
+
+        <!-- 搜索框 -->
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input type="text" id="musicSearchInput" placeholder="搜索歌曲或歌单..." style="flex:1;padding:10px;border:1px solid var(--border-color);border-radius:8px;font-size:14px;background:var(--bg-color);color:var(--text-color);">
+            <button onclick="searchMusic()" style="padding:10px 20px;background:var(--primary-color);color:white;border:none;border-radius:8px;cursor:pointer;">搜索</button>
+        </div>
+
+        <!-- 返回按钮 -->
+        <div id="musicBackBtn" style="display:none;margin-bottom:10px;">
+            <button onclick="goBackToHot()" style="padding:8px 16px;background:var(--bg-color);border:1px solid var(--border-color);border-radius:8px;cursor:pointer;font-size:14px;color:var(--text-color);">← 返回</button>
+        </div>
+
+        <!-- 标签切换 -->
+        <div id="musicTabBar" style="display:flex;gap:5px;margin-bottom:10px;">
+            <span class="music-tab active" onclick="switchMusicTab('playlists')">🔥 热门歌单</span>
+            <span class="music-tab" onclick="switchMusicTab('songs')">🎶 热门歌曲</span>
+        </div>
+
+        <!-- 内容区 -->
+        <div id="musicContent" style="max-height:350px;overflow-y:auto;">
+            <p style="color:#999;text-align:center;">加载中...</p>
+        </div>
+
+        <!-- 查看更多 -->
+        <div id="musicMoreBtn" style="text-align:center;margin-top:10px;display:none;">
+            <button onclick="showMoreMusic()" style="padding:8px 20px;border:1px solid var(--primary-color);border-radius:20px;background:transparent;color:var(--primary-color);cursor:pointer;font-size:14px;">查看更多</button>
+        </div>
+
+        <!-- 歌单详情面板 -->
+        <div id="playlistDetailPanel" style="display:none;">
+            <div style="margin-bottom:10px;">
+                <button onclick="closePlaylistDetail()" style="padding:6px 14px;background:var(--bg-color);border:1px solid var(--border-color);border-radius:8px;cursor:pointer;font-size:14px;color:var(--text-color);">← 返回列表</button>
+            </div>
+            <h4 id="playlistDetailTitle" style="margin-bottom:10px;"></h4>
+            <div id="playlistDetailSongs" style="max-height:300px;overflow-y:auto;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/planet.js"></script>
+</body>
+</html>

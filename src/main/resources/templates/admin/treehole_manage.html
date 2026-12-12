@@ -1,0 +1,288 @@
+<!-- B任务：树洞管理页 -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>树洞管理 - 管理后台</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        .view-modal {
+            width: 600px;
+            max-width: 95vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .view-modal h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .view-modal .info-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #666;
+            flex-wrap: wrap;
+        }
+        .view-modal .info-row span {
+            font-weight: bold;
+            color: #333;
+        }
+        .view-modal .content-box {
+            background: #f9f9f9;
+            border-radius: 4px;
+            padding: 13px;
+            margin: 10px 0;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 250px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .view-modal .content-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .view-modal .content-box::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 2px;
+        }
+        .view-modal .content-box::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 2px;
+        }
+        .view-modal .content-box::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+        .view-modal::-webkit-scrollbar {
+            width: 4px;
+        }
+        .view-modal::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 2px;
+        }
+        .view-modal::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 2px;
+        }
+        .view-modal::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+        .comment-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .comment-scroll::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 2px;
+        }
+        .comment-scroll::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 2px;
+        }
+        .comment-scroll::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+        .btn-view {
+            background: #3498db;
+            color: white;
+        }
+        .btn-view:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <h2>🔐 管理后台</h2>
+        <a href="/admin/dashboard"><span>📊</span> 数据概览</a>
+        <a href="/admin/user_manage"><span>👥</span> 用户管理</a>
+        <a href="/admin/playlist_manage"><span>🎵</span> 歌单管理</a>
+        <a href="/admin/comment_manage"><span>💬</span> 评论管理</a>
+        <a href="/admin/tag_manage"><span>🏷️</span> 标签管理</a>
+        <a href="/admin/treehole_manage" class="active"><span>🌳</span> 树洞管理</a>
+        <a href="/admin/admin_manage"><span>👨‍💼</span> 员工账户</a>
+        <a href="#" onclick="adminLogout()" style="margin-top:30px;"><span>🚪</span> 退出登录</a>
+    </div>
+
+    <div class="admin-main">
+        <h1>🌳 树洞管理</h1>
+
+        <div class="data-table">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>内容摘要</th>
+                    <th>发布者</th>
+                    <th>情绪标签</th>
+                    <th>点赞</th>
+                    <th>评论</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="treeholeTableBody">
+                <tr><td colspan="8" style="text-align:center;color:#999;">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 查看详情弹窗 -->
+<div id="viewModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content view-modal">
+        <span class="modal-close" onclick="closeViewModal()">×</span>
+        <h3>📝 树洞详情</h3>
+        <div id="viewContent"></div>
+    </div>
+</div>
+
+<script>
+    var adminToken = localStorage.getItem('token');
+    if (!adminToken) { window.location.href = '/'; }
+
+    (function() {
+        var path = window.location.pathname;
+        document.querySelectorAll('.admin-sidebar a').forEach(function(a) {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === path) a.classList.add('active');
+        });
+    })();
+
+    loadTreeholes();
+
+    function loadTreeholes() {
+        fetch('/api/admin/treeholes', {
+            headers: {'Authorization': 'Bearer ' + adminToken}
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    var tbody = document.getElementById('treeholeTableBody');
+                    if (data.data && data.data.length > 0) {
+                        tbody.innerHTML = data.data.map(function(item) {
+                            var content = item.content ? (item.content.length > 30 ? item.content.substring(0, 30) + '...' : item.content) : '';
+                            var userName = item.isAnonymous === 1 ? '匿名用户' : (item.userName || '未知');
+                            var tagBadge = '<span style="background:' + (item.tagColor || '#FFD700') + ';color:white;padding:2px 6px;border-radius:6px;font-size:12px;">' + (item.tagName || '') + '</span>';
+
+                            return '<tr>' +
+                                '<td>' + item.holeId + '</td>' +
+                                '<td>' + content + '</td>' +
+                                '<td>' + userName + '</td>' +
+                                '<td>' + tagBadge + '</td>' +
+                                '<td>❤️ ' + (item.likeCount || 0) + '</td>' +
+                                '<td>💬 ' + (item.commentCount || 0) + '</td>' +
+                                '<td>' + (item.createTime ? item.createTime.substring(0, 10) : '-') + '</td>' +
+                                '<td>' +
+                                '<button class="btn-action btn-view" onclick="viewTreehole(' + item.holeId + ')">查看</button>' +
+                                '<button class="btn-action btn-delete" onclick="deleteTreehole(' + item.holeId + ')">删除</button>' +
+                                '</td>' +
+                                '</tr>';
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;">暂无树洞</td></tr>';
+                    }
+                }
+            });
+    }
+
+    function viewTreehole(holeId) {
+        fetch('/api/treehole/detail/' + holeId, {
+            headers: {'Authorization': 'Bearer ' + adminToken}
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    var treehole = data.data.treehole;
+                    var comments = data.data.comments || [];
+
+                    var userName = treehole.isAnonymous === 1 ? '匿名用户' : (treehole.userName || '未知');
+                    var tagBadge = '<span style="background:' + (treehole.tagColor || '#FFD700') + ';color:white;padding:2px 6px;border-radius:6px;font-size:12px;">' + (treehole.tagName || '') + '</span>';
+
+                    var html = '';
+                    html += '<div class="info-row">';
+                    html += '<span>发布者：</span>' + userName;
+                    html += '&nbsp;&nbsp;';
+                    html += '<span>标签：</span>' + tagBadge;
+                    html += '</div>';
+
+                    html += '<div class="info-row">';
+                    html += '<span>点赞：</span>❤️ ' + (treehole.likeCount || 0);
+                    html += '&nbsp;&nbsp;';
+                    html += '<span>评论：</span>💬 ' + (treehole.commentCount || 0);
+                    html += '&nbsp;&nbsp;';
+                    html += '<span>收藏：</span>⭐ ' + (treehole.collectCount || 0);
+                    html += '&nbsp;&nbsp;';
+                    html += '<span>分享：</span>↗️ ' + (treehole.shareCount || 0);
+                    html += '</div>';
+
+                    html += '<div class="info-row">';
+                    html += '<span>发布时间：</span>' + (treehole.createTime || '-');
+                    html += '</div>';
+
+                    html += '<div style="font-size:14px;font-weight:bold;margin-top:10px;">📝 内容：</div>';
+                    html += '<div class="content-box">' + (treehole.content || '') + '</div>';
+
+                    if (comments.length > 0) {
+                        html += '<div style="font-size:14px;font-weight:bold;margin-top:10px;">💬 评论列表（' + comments.length + '条）：</div>';
+                        html += '<div class="comment-scroll" style="max-height:120px;overflow-y:auto;">';
+                        comments.forEach(function(c) {
+                            html += '<div style="padding:6px;border-bottom:1px solid #eee;font-size:12px;">';
+                            html += '<strong>' + (c.userName || '用户') + '</strong> ';
+                            html += '<span style="color:#999;">' + (c.createTime || '') + '</span>';
+                            html += '<p style="margin-top:3px;">' + c.content + '</p>';
+                            html += '</div>';
+                        });
+                        html += '</div>';
+                    }
+
+                    document.getElementById('viewContent').innerHTML = html;
+                    document.getElementById('viewModal').style.display = 'flex';
+                }
+            });
+    }
+
+    function closeViewModal() {
+        document.getElementById('viewModal').style.display = 'none';
+    }
+
+    document.getElementById('viewModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeViewModal();
+        }
+    });
+
+    function deleteTreehole(holeId) {
+        if (confirm('确定要删除这条树洞吗？')) {
+            fetch('/api/admin/treehole/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({holeId: holeId})
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        alert('删除成功');
+                        loadTreeholes();
+                    } else {
+                        alert(data.msg);
+                    }
+                });
+        }
+    }
+
+    function adminLogout() {
+        localStorage.removeItem('token');
+        window.location.href = '/';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A任务：点赞记录SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.UserLikeMapper">
+
+    <insert id="insert">
+        INSERT INTO user_like(user_id, target_type, target_id, create_time)
+        VALUES(#{userId}, #{targetType}, #{targetId}, NOW())
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM user_like WHERE user_id = #{userId} AND target_type = #{targetType} AND target_id = #{targetId}
+    </delete>
+
+    <select id="exists" resultType="int">
+        SELECT COUNT(*) FROM user_like
+        WHERE user_id = #{userId} AND target_type = #{targetType} AND target_id = #{targetId}
+    </select>
+</mapper>

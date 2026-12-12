@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- B任务：歌曲SQL映射 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.SongMapper">
+
+    <insert id="insert">
+        INSERT INTO song(playlist_id, song_name, singer, sort_order)
+        VALUES(#{playlistId}, #{songName}, #{singer}, #{sortOrder})
+    </insert>
+
+    <select id="selectByPlaylistId" resultType="com.emotion.entity.Song">
+        SELECT * FROM song WHERE playlist_id = #{playlistId} ORDER BY sort_order
+    </select>
+
+    <delete id="deleteByPlaylistId">
+        DELETE FROM song WHERE playlist_id = #{playlistId}
+    </delete>
+</mapper>

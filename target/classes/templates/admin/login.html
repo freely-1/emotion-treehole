@@ -1,0 +1,44 @@
+<!-- B任务：管理员登录页 -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员登录</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="admin-login-container">
+    <div class="admin-login-box">
+        <h1>🔐 管理后台</h1>
+        <input type="text" id="adminUsername" placeholder="用户名" class="input-field">
+        <input type="password" id="adminPassword" placeholder="密码" class="input-field">
+        <button onclick="adminLogin()" class="btn-login">登录</button>
+        <p style="color:#999;font-size:12px;">默认账号: admin / admin123</p>
+    </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+    function adminLogin() {
+        var username = document.getElementById('adminUsername').value;
+        var password = document.getElementById('adminPassword').value;
+
+        fetch('/api/admin/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username: username, password: password})
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    localStorage.setItem('adminToken', data.data);
+                    window.location.href = '/admin/dashboard';
+                } else {
+                    alert(data.msg);
+                }
+            });
+    }
+</script>
+</body>
+</html>

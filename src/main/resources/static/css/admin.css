@@ -1,0 +1,218 @@
+/* B任务：管理后台专属样式 */
+.admin-login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.admin-login-box {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    width: 225px;
+    text-align: center;
+}
+
+.admin-login-box h1 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 14px;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 140px;
+    background: #2c3e50;
+    color: white;
+    padding: 10px 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+}
+
+.admin-sidebar h2 {
+    padding: 0 12px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 14px;
+}
+
+.admin-sidebar a {
+    display: block;
+    padding: 10px 15px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 15px;
+    transition: all 0.2s;
+}
+
+.admin-sidebar a:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.admin-sidebar a.active {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border-left: 2px solid #3498db;
+}
+
+.admin-main {
+    flex: 1;
+    margin-left: 140px;
+    padding: 15px;
+    background: #f5f7fa;
+    min-height: 100vh;
+}
+
+.admin-main h1 {
+    margin-bottom: 15px;
+    font-size: 17px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.stat-card {
+    background: white;
+    padding: 15px;
+    border-radius: 6px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    text-align: center;
+}
+
+.stat-card h3 {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 5px;
+}
+
+.stat-card p {
+    font-size: 21px;
+    font-weight: bold;
+    color: #333;
+}
+
+.data-table {
+    width: 100%;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.data-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th {
+    background: #f8f9fa;
+    padding: 9px 10px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: bold;
+    color: #666;
+    border-bottom: 1px solid #eee;
+}
+
+.data-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 12px;
+}
+
+.data-table tr:hover {
+    background: #f8f9fa;
+}
+
+.btn-action {
+    padding: 5px 9px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    margin-right: 3px;
+}
+
+.btn-delete {
+    background: #e74c3c;
+    color: white;
+}
+
+.btn-view {
+    background: #3498db;
+    color: white;
+}
+
+.admin-main input,
+.admin-main select,
+.admin-main textarea {
+    font-size: 12px;
+    padding: 5px 8px;
+}
+
+.admin-main label {
+    font-size: 12px;
+    color: #666;
+}
+
+.admin-main button {
+    font-size: 12px;
+    padding: 5px 12px;
+}
+
+.admin-main h3 {
+    font-size: 13px;
+}
+
+.admin-toast {
+    font-size: 12px;
+}
+
+.admin-main .filter-area {
+    font-size: 12px;
+}
+
+.admin-main .filter-area select {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
+
+@media (max-width: 768px) {
+    .admin-sidebar {
+        width: 45px;
+        overflow: hidden;
+    }
+    .admin-sidebar h2,
+    .admin-sidebar a span {
+        display: none;
+    }
+    .admin-main {
+        margin-left: 45px;
+    }
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .data-table th {
+        font-size: 10px;
+    }
+
+    .data-table td {
+        font-size: 10px;
+    }
+}

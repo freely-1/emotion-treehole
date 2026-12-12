@@ -1,0 +1,607 @@
+/* A任务：卜运页面专属样式 */
+.fortune-container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-header h2 {
+    font-size: 22px;
+}
+
+.calendar-header button {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.calendar-header button:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 10px 0;
+    background: var(--border-color);
+    border-radius: 8px 8px 0 0;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    background: var(--bg-color);
+}
+
+/* ========== 浅色主题（默认）日历样式 ========== */
+.calendar-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 70px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s;
+    position: relative;
+    background: #ffffff;
+    color: #374151;
+    padding: 8px 4px;
+}
+
+/* 空白单元格 */
+.calendar-cell.empty-cell {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    cursor: default;
+}
+
+/* 签到日期 - 浅色主题 */
+.calendar-cell.checked {
+    background: #90EE90 !important;
+    color: #1a5c1a !important;
+}
+
+/* 补签日期 - 浅色主题 */
+.calendar-cell.repaired {
+    background: #FFFACD !important;
+    color: #8B7D3C !important;
+}
+
+/* 未签到日期 - 浅色主题（今天的日期之前）*/
+.calendar-cell.unchecked {
+    background: #ffffff !important;
+    color: #374151 !important;
+}
+
+/* 过去的未签到日期 - 浅色主题（黑色字体）*/
+.calendar-cell.past-unchecked {
+    background: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* 今日高亮 - 浅色主题 */
+.calendar-cell.today {
+    border: 3px solid #4A90E2 !important;
+    box-shadow: 0 0 8px rgba(74, 144, 226, 0.4);
+}
+
+/* 普通单元格悬浮效果（未签到日期）*/
+.calendar-cell.unchecked:hover,
+.calendar-cell.past-unchecked:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1;
+}
+
+/* 已签到日期悬浮时保持原色，只放大和加阴影 */
+.calendar-cell.checked:hover,
+.calendar-cell.repaired:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1;
+    /* 不改变背景色 */
+}
+
+.calendar-badge {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    font-size: 10px;
+    background: rgba(0,0,0,0.1);
+    padding: 0 4px;
+    border-radius: 10px;
+}
+
+.calendar-day {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+/* 补签按钮样式 */
+.repair-btn {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    background: #ff9800;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-weight: normal;
+}
+
+.repair-btn:hover {
+    background: #e68a00;
+}
+
+/* ========== 深色主题日历样式 ========== */
+.dark-theme .calendar-cell {
+    background: #2a2a2a;
+    border-color: #3a3a3a;
+    color: #e0e0e0;
+}
+
+.dark-theme .calendar-cell.empty-cell {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+/* 签到日期 - 深色主题 */
+.dark-theme .calendar-cell.checked {
+    background: #2d7a2d !important;
+    color: #ffffff !important;
+}
+
+/* 补签日期 - 深色主题 */
+.dark-theme .calendar-cell.repaired {
+    background: #7a6e2d !important;
+    color: #f0f0c0 !important;
+}
+
+/* 未签到日期 - 深色主题 */
+.dark-theme .calendar-cell.unchecked {
+    background: #2a2a2a !important;
+    color: #e0e0e0 !important;
+}
+
+/* 过去的未签到日期 - 深色主题（白色字体）*/
+.dark-theme .calendar-cell.past-unchecked {
+    background: #2a2a2a !important;
+    color: #ffffff !important;
+}
+
+/* 今日高亮 - 深色主题 */
+.dark-theme .calendar-cell.today {
+    border: 3px solid #5B9BD5 !important;
+}
+
+/* 深色主题下普通单元格悬浮效果 */
+.dark-theme .calendar-cell.unchecked:hover,
+.dark-theme .calendar-cell.past-unchecked:hover {
+    background: #3a3a3a !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* 深色主题下已签到日期悬浮时保持原色 */
+.dark-theme .calendar-cell.checked:hover,
+.dark-theme .calendar-cell.repaired:hover {
+    transform: scale(1.02);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    /* 不改变背景色，保持原有的深绿色/橄榄绿 */
+}
+.dark-theme .calendar-badge {
+    background: rgba(255,255,255,0.15);
+    color: #ffd700;
+}
+
+.dark-theme .repair-btn {
+    background: #e68a00;
+}
+
+.dark-theme .repair-btn:hover {
+    background: #cc7a00;
+}
+
+.card-info {
+    text-align: center;
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    font-size: 16px;
+}
+
+.card-info span {
+    font-weight: bold;
+    color: var(--primary-color);
+    font-size: 20px;
+}
+
+/* 抽签弹窗 */
+/* ========== 简化版抽签桶样式 ========== */
+.draw-modal-simple {
+    width: 400px;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.draw-bucket-simple {
+    position: relative;
+    width: 280px;
+    height: 320px;  /* 从 320px 改为 400px */
+    margin: 20px auto 30px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.draw-bucket-simple:hover {
+    transform: scale(1.02);
+}
+
+/* 桶身 */
+.bucket-body {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 270px;   /* 从 270px 改为 240px */
+    height: 350px;  /* 从 350px 改为 280px，让桶身比例更协调 */
+    background: linear-gradient(135deg, #c68642 0%, #a06e2e 50%, #7a4e1a 100%);
+    border-radius: 35px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+
+/* 木纹纹理 */
+.wood-texture {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 25px,
+            rgba(0,0,0,0.08) 25px,
+            rgba(0,0,0,0.08) 27px
+    );
+    pointer-events: none;
+}
+
+/* 桶箍（金属环） */
+.bucket-ring {
+    position: absolute;
+    left: -6px;
+    width: calc(100% + 12px);
+    height: 10px;
+    background: linear-gradient(135deg, #d4af37, #b8960c, #8a6e08);
+    border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    pointer-events: none;
+}
+
+.ring-top {
+    top: 45px;
+}
+
+.ring-bottom {
+    bottom: 45px;
+}
+
+/* 点击提示 - 在桶身正中心 */
+.draw-hint-simple {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    padding: 10px 28px;
+    color: #ffd700;
+    border-radius: 40px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    backdrop-filter: blur(4px);
+    z-index: 10;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    pointer-events: auto;  /* 确保可以点击 */
+}
+
+.draw-hint-simple span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 脉冲动画 */
+@keyframes pulseHintSimple {
+    0%, 100% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.08);
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    }
+}
+
+/* 摇动动画 */
+@keyframes shakeBucketSimple {
+    0% { transform: translateX(-50%) rotate(0deg); }
+    15% { transform: translateX(-50%) rotate(-6deg); }
+    30% { transform: translateX(-50%) rotate(6deg); }
+    45% { transform: translateX(-50%) rotate(-4deg); }
+    60% { transform: translateX(-50%) rotate(4deg); }
+    75% { transform: translateX(-50%) rotate(-2deg); }
+    85% { transform: translateX(-50%) rotate(2deg); }
+    100% { transform: translateX(-50%) rotate(0deg); }
+}
+
+.draw-bucket-simple.shaking .bucket-body {
+    animation: shakeBucketSimple 0.6s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+
+.draw-bucket-simple.shaking .draw-hint-simple {
+    animation: shakeHint 0.6s ease-in-out infinite;
+}
+
+@keyframes shakeHint {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    15% { transform: translate(-50%, -50%) rotate(-6deg); }
+    30% { transform: translate(-50%, -50%) rotate(6deg); }
+    45% { transform: translate(-50%, -50%) rotate(-4deg); }
+    60% { transform: translate(-50%, -50%) rotate(4deg); }
+    75% { transform: translate(-50%, -50%) rotate(-2deg); }
+    85% { transform: translate(-50%, -50%) rotate(2deg); }
+    100% { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+/* 抽签结果纸签样式 */
+.fortune-result-simple {
+    text-align: center;
+    padding: 10px 20px 25px;
+    animation: paperSlideIn 0.5s ease-out;
+}
+
+@keyframes paperSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.fortune-paper-simple {
+    background: linear-gradient(135deg, #fffef5 0%, #fff8e7 100%);
+    padding: 28px 20px;
+    border-radius: 20px;
+    position: relative;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+    border: 1px solid #e8d5a8;
+}
+
+.fortune-paper-simple::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    border: 1px dashed #d4c48a;
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+.fortune-title-simple {
+    font-size: 38px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    font-family: "KaiTi", "华文楷书", cursive;
+}
+
+.fortune-divider-simple {
+    width: 50px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d4a843, transparent);
+    margin: 12px auto;
+}
+
+.fortune-text-simple {
+    font-size: 18px;
+    color: #8b5a2b;
+    line-height: 1.6;
+    padding: 8px;
+}
+
+.fortune-icon-simple {
+    font-size: 32px;
+    margin-top: 10px;
+    opacity: 0.5;
+}
+
+/* 情绪标签区域 - 白色背景 */
+.fortune-emotion-section-simple {
+    margin-top: 20px;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.emotion-label-simple {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.emotion-select-simple {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.emotion-option-simple {
+    padding: 8px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    background: #f5f5f5;
+    color: #555;
+    border: 1px solid #e0e0e0;
+}
+
+.emotion-option-simple:hover {
+    background: #4A90E2;
+    color: white;
+    border-color: #4A90E2;
+    transform: translateY(-2px);
+}
+
+.emotion-option-simple.selected {
+    background: #4A90E2;
+    color: white;
+    border-color: #4A90E2;
+    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+}
+
+/* 确认按钮 */
+.btn-confirm-simple {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #c68642, #8b5a2b);
+    color: white;
+    border: none;
+    border-radius: 40px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-confirm-simple:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(139, 90, 43, 0.3);
+}
+
+.btn-confirm-simple:active {
+    transform: translateY(0);
+}
+
+/* 关闭按钮 */
+.draw-modal-simple .modal-close {
+    position: absolute;
+    top: -50px;
+    right: -12px;
+    width: 34px;
+    height: 34px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    transition: all 0.2s;
+}
+
+.draw-modal-simple .modal-close:hover {
+    transform: rotate(90deg);
+    background: #f5f5f5;
+}
+
+@keyframes shake {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+    75% { transform: rotate(-5deg); }
+    100% { transform: rotate(0deg); }
+}
+
+.fortune-result {
+    text-align: center;
+    padding: 20px;
+}
+
+.fortune-result h2 {
+    font-size: 36px;
+    color: #e74c3c;
+    margin-bottom: 15px;
+}
+
+.fortune-result p {
+    font-size: 16px;
+    color: var(--text-color);
+    margin-bottom: 20px;
+}
+
+#fortuneEmotionSelect span {
+    display: inline-block;
+    padding: 8px 16px;
+    margin: 5px;
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+#fortuneEmotionSelect span:hover {
+    border-color: var(--primary-color);
+}
+
+#fortuneEmotionSelect span.selected {
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    color: white;
+}
+
+.fortune-result button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 20px;
+}
